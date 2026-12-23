@@ -1,0 +1,85 @@
+name: Build OS Release Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build per-OS ZIP archives
+        run: |
+          set -euo pipefail
+          mkdir -p dist stage/windows stage/macos stage/linux
+
+          # Windows package
+          cp windows/CleanTempFiles.bat LICENSE stage/windows/
+          cat > stage/windows/README.txt <<'EOF'
+          Cross Platform Cleaner - Windows
+
+          Usage:
+            - Double-click CleanTempFiles.bat (user temp folder only)
+            - Or right-click -> Run as administrator (also cleans C:\Windows\Temp)
+
+          Options (from Command Prompt):
+            CleanTempFiles.bat --dry-run   Preview without deleting
+            CleanTempFiles.bat --yes       Skip confirmation prompt
+            CleanTempFiles.bat --help      Show all options
+          EOF
+
+          # macOS package
+          cp macos/clean_temp.sh LICENSE stage/macos/
+          chmod +x stage/macos/clean_temp.sh
+          cat > stage/macos/README.txt <<'EOF'
+          Cross Platform Cleaner - macOS
+
+          Usage:
+            ./clean_temp.sh --dry-run   Preview without deleting
+            ./clean_temp.sh             Run interactively
+            ./clean_temp.sh --days 0    Include files modified today
+            ./clean_temp.sh --help      Show all options
+
+          Do not run with sudo. If needed, run: chmod +x clean_temp.sh
+          EOF
+
+          # Linux package
+          cp linux/clean_temp.sh LICENSE stage/linux/
+          chmod +x stage/linux/clean_temp.sh
+          cat > stage/linux/README.txt <<'EOF'
+          Cross Platform Cleaner - Linux
+
+          Usage:
+            ./clean_temp.sh --dry-run   Preview without deleting
+            ./clean_temp.sh             Run interactively
+            ./clean_temp.sh --days 0    Include files modified today
+            ./clean_temp.sh --help      Show all options
+
+          Do not run with sudo. If needed, run: chmod +x clean_temp.sh
+          EOF
+
+          # Create ZIPs from inside each folder so they unzip cleanly
+          (cd stage/windows && zip -r ../../dist/temp-cleaner-windows.zip .)
+          (cd stage/macos   && zip -r ../../dist/temp-cleaner-macos.zip .)
+          (cd stage/linux   && zip -r ../../dist/temp-cleaner-linux.zip .)
+
+          # Generate SHA-256 checksums
+          (cd dist && sha256sum *.zip > SHA256SUMS.txt)
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/temp-cleaner-windows.zip
+            dist/temp-cleaner-macos.zip
+            dist/temp-cleaner-linux.zip
+            dist/SHA256SUMS.txt
