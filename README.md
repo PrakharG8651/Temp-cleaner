@@ -1,219 +1,72 @@
 # Cross Platform Cleaner
 
-A lightweight collection of cleanup scripts for Windows, macOS, and Linux that helps remove unnecessary temporary files and cache data which can accumulate over time and consume valuable disk space.
+Lightweight, zero-dependency cleanup scripts for **Windows**, **macOS**, and **Linux**. Safely clears temporary and cache files with dry-run previews, confirmation prompts, and built-in path guards.
 
-## Why Use This Tool?
+## Download
 
-During normal usage, operating systems and applications continuously create temporary files and cache data to improve performance and store intermediate information.
+Grab only the archive for your operating system from the [latest release](https://github.com/PrakharG8651/Windows-temp-cleaner/releases/latest):
 
-Over time, many of these files become unnecessary but remain on the system, gradually consuming storage space. Depending on usage patterns, browsers, software installers, updates, development tools, and applications can generate hundreds of megabytes or even several gigabytes of temporary data.
+| OS | Download | Script |
+| :--- | :--- | :--- |
+| **Windows** | [temp-cleaner-windows.zip](https://github.com/PrakharG8651/Windows-temp-cleaner/releases/latest/download/temp-cleaner-windows.zip) | `CleanTempFiles.bat` |
+| **macOS** | [temp-cleaner-macos.zip](https://github.com/PrakharG8651/Windows-temp-cleaner/releases/latest/download/temp-cleaner-macos.zip) | `clean_temp.sh` |
+| **Linux** | [temp-cleaner-linux.zip](https://github.com/PrakharG8651/Windows-temp-cleaner/releases/latest/download/temp-cleaner-linux.zip) | `clean_temp.sh` |
 
-This toolkit helps remove commonly unused temporary files and cache data, allowing users to:
+Verify downloads with [SHA256SUMS.txt](https://github.com/PrakharG8651/Windows-temp-cleaner/releases/latest/download/SHA256SUMS.txt).
 
-* Recover valuable disk space
-* Remove outdated temporary files
-* Clean application cache directories
-* Reduce storage consumed by unnecessary files
-* Maintain a cleaner system environment
+## Quick Start
 
-The scripts focus on safe cleanup of commonly used temporary and cache locations and do not modify personal files, installed applications, or important system data.
+Unzip the archive for your OS, then run it:
 
-## Features
+**Windows**
+- Double-click `CleanTempFiles.bat` to clean `%TEMP%`.
+- Right-click → **Run as administrator** to also clean `C:\Windows\Temp`.
+- Or preview first in Command Prompt: `CleanTempFiles.bat --dry-run`
 
-* Cross-platform support
-* Windows cleanup script
-* macOS cleanup script
-* Linux cleanup script
-* Lightweight and portable
-* No installation required
-* Open source and customizable
-
-## Repository Structure
-
-```text
-cross-platform-cleaner/
-│
-├── windows/
-│   └── CleanTempFiles.bat
-│
-├── macos/
-│   └── clean_temp.sh
-│
-├── linux/
-│   └── clean_temp.sh
-│
-├── README.md
-└── LICENSE
+**macOS & Linux**
+```bash
+./clean_temp.sh --dry-run   # preview what would be removed
+./clean_temp.sh             # run interactively
 ```
+If your unzip tool strips permissions, run `chmod +x clean_temp.sh` first.
 
-## Supported Platforms
+## What Gets Cleaned
 
-### Windows
+| OS | Locations | Notes |
+| :--- | :--- | :--- |
+| **Windows** | `%TEMP%`, `%SystemRoot%\Temp` (admin only) | Contents only; `C:\Windows\Prefetch` is intentionally untouched |
+| **macOS** | `/tmp` (your files only), `~/Library/Caches` | Default 1-day age filter; skips symlinks, sockets, pipes |
+| **Linux** | `/tmp` (your files only), `${XDG_CACHE_HOME:-~/.cache}` | Default 1-day age filter; skips symlinks, sockets, pipes |
 
-The Windows script cleans:
+## Options
 
-* User Temp folder (`%temp%`)
-* Windows Temp folder (`C:\Windows\Temp`)
+| Flag | Platforms | Description |
+| :--- | :--- | :--- |
+| `--dry-run`, `-n` | All | Preview eligible items without deleting anything |
+| `--yes`, `-y` | All | Skip the confirmation prompt (also skips `pause` on Windows) |
+| `--days N`, `-d N` | macOS, Linux | Only remove files older than `N` days (default: `1`; `0` for all) |
+| `--help`, `-h` | All | Show usage information |
 
-### macOS
+*(Windows also accepts `/dry-run`, `/y`, and `/?`.)*
 
-The macOS script cleans:
+## Safety
 
-* `/tmp`
-* `~/Library/Caches`
+- **Contents only:** Never deletes root temp or cache folders.
+- **Path guards:** Refuses empty paths, drive roots, `$HOME`, `%USERPROFILE%`, and critical system directories.
+- **Link safe:** Skips top-level junctions/symlinks on Windows and never follows symlinks on macOS/Linux.
+- **No `sudo` needed:** Running with `sudo` on macOS/Linux triggers a warning and skips user cache cleanup so root's files aren't affected.
+- **In-use & protected files:** Open or OS-protected files are skipped cleanly and counted in the summary.
 
-### Linux
+> Clearing `~/Library/Caches` or `~/.cache` may make apps or dev tools rebuild/re-download cached data on next launch. Preview with `--dry-run` first (especially before using `--days 0`).
 
-The Linux script cleans:
+## Building from Source
 
-* `/tmp`
-* `~/.cache`
-
-## Requirements
-
-### Windows
-
-* Windows 10 or Windows 11
-* Administrator privileges recommended
-
-### macOS
-
-* macOS
-* Terminal access
-
-### Linux
-
-* Any major Linux distribution
-* Terminal access
-
-## Installation
-
-Clone the repository:
+This repo has no build step — scripts live in `windows/`, `macos/`, and `linux/`.
 
 ```bash
-git clone https://github.com/PrakharG8651/Temp-cleaner.git
+git clone https://github.com/PrakharG8651/Windows-temp-cleaner.git
 ```
 
-Or download the ZIP file and extract it.
+## License
 
-## Usage
-
-### Windows
-
-1. Navigate to the `windows` folder.
-2. Right-click `CleanTempFiles.bat`.
-3. Select **Run as administrator**.
-4. Wait for the cleanup process to complete.
-
-Alternatively:
-
-```cmd
-CleanTempFiles.bat
-```
-
-### macOS
-
-Navigate to the `macos` folder and run:
-
-```bash
-chmod +x clean_temp.sh
-./clean_temp.sh
-```
-
-### Linux
-
-Navigate to the `linux` folder and run:
-
-```bash
-chmod +x clean_temp.sh
-./clean_temp.sh
-```
-
-## Common Errors and Solutions
-
-### Access is Denied
-
-**Cause**
-
-* Missing administrator privileges
-* Protected system files
-* File currently in use
-
-**Solution**
-
-* Run as Administrator (Windows)
-* Use appropriate permissions
-* Close applications using the file
-
----
-
-### The Process Cannot Access the File
-
-**Cause**
-
-The file is currently being used by another application or the operating system.
-
-**Solution**
-
-This is normal and can usually be ignored. The script will continue cleaning other files.
-
----
-
-### File Not Found
-
-**Cause**
-
-The target folder is already empty.
-
-**Solution**
-
-No action required.
-
----
-
-### Permission Denied (Linux/macOS)
-
-**Cause**
-
-Insufficient permissions.
-
-**Solution**
-
-Run the script with appropriate permissions or use:
-
-```bash
-sudo ./clean_temp.sh
-```
-
-only when necessary.
-
-## Safety Notes
-
-* Personal files are not modified.
-* Installed applications are not removed.
-* Some files may be skipped if currently in use.
-* Running the scripts multiple times is safe.
-* The scripts only target commonly used temporary and cache locations.
-
-## What This Project Does NOT Do
-
-This project is intended for cleanup purposes only.
-
-It does **not**:
-
-* Increase RAM
-* Improve CPU speed
-* Increase FPS in games
-* Speed up internet connections
-* Repair operating system issues
-* Remove malware
-* Optimize system registries
-* Replace proper system maintenance
-
-## Disclaimer
-
-This project is provided for educational and utility purposes.
-
-Use it at your own risk. While the scripts are designed to remove only temporary and cache files, the author assumes no responsibility for data loss, system issues, or misuse of the software.
-
-Always review scripts before executing code obtained from the internet.
+[MIT](LICENSE) — provided as-is; always review scripts before running them.
