@@ -23,47 +23,57 @@ jobs:
 
           # Windows package
           cp windows/CleanTempFiles.bat LICENSE stage/windows/
-          cat > stage/windows/README.txt <<'EOF'
-          Cross Platform Cleaner - Windows
+          cat > stage/windows/README.md <<'EOF'
+          # Cross Platform Cleaner — Windows
 
-          Usage:
-            - Double-click CleanTempFiles.bat (user temp folder only)
-            - Or right-click -> Run as administrator (also cleans C:\Windows\Temp)
+          ## Usage
 
-          Options (from Command Prompt):
-            CleanTempFiles.bat --dry-run   Preview without deleting
-            CleanTempFiles.bat --yes       Skip confirmation prompt
-            CleanTempFiles.bat --help      Show all options
+          - Double-click `CleanTempFiles.bat` to clean your user temp folder (`%TEMP%`).
+          - Right-click → **Run as administrator** to also clean `C:\Windows\Temp`.
+
+          ## Options (Command Prompt)
+
+          | Flag | Description |
+          | :--- | :--- |
+          | `CleanTempFiles.bat --dry-run` | Preview without deleting |
+          | `CleanTempFiles.bat --yes` | Skip confirmation prompt |
+          | `CleanTempFiles.bat --help` | Show all options |
           EOF
 
           # macOS package
           cp macos/clean_temp.sh LICENSE stage/macos/
           chmod +x stage/macos/clean_temp.sh
-          cat > stage/macos/README.txt <<'EOF'
-          Cross Platform Cleaner - macOS
+          cat > stage/macos/README.md <<'EOF'
+          # Cross Platform Cleaner — macOS
 
-          Usage:
-            ./clean_temp.sh --dry-run   Preview without deleting
-            ./clean_temp.sh             Run interactively
-            ./clean_temp.sh --days 0    Include files modified today
-            ./clean_temp.sh --help      Show all options
+          ## Usage
 
-          Do not run with sudo. If needed, run: chmod +x clean_temp.sh
+          ```bash
+          ./clean_temp.sh --dry-run   # preview without deleting
+          ./clean_temp.sh             # run interactively
+          ./clean_temp.sh --days 0    # include files modified today
+          ./clean_temp.sh --help      # show all options
+          ```
+
+          Do not run with `sudo`. If needed, run `chmod +x clean_temp.sh` first.
           EOF
 
           # Linux package
           cp linux/clean_temp.sh LICENSE stage/linux/
           chmod +x stage/linux/clean_temp.sh
-          cat > stage/linux/README.txt <<'EOF'
-          Cross Platform Cleaner - Linux
+          cat > stage/linux/README.md <<'EOF'
+          # Cross Platform Cleaner — Linux
 
-          Usage:
-            ./clean_temp.sh --dry-run   Preview without deleting
-            ./clean_temp.sh             Run interactively
-            ./clean_temp.sh --days 0    Include files modified today
-            ./clean_temp.sh --help      Show all options
+          ## Usage
 
-          Do not run with sudo. If needed, run: chmod +x clean_temp.sh
+          ```bash
+          ./clean_temp.sh --dry-run   # preview without deleting
+          ./clean_temp.sh             # run interactively
+          ./clean_temp.sh --days 0    # include files modified today
+          ./clean_temp.sh --help      # show all options
+          ```
+
+          Do not run with `sudo`. If needed, run `chmod +x clean_temp.sh` first.
           EOF
 
           # Create ZIPs from inside each folder so they unzip cleanly
